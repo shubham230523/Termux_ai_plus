@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- External storage permissions for Android 9 and below -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+                     android:maxSdkVersion="29" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+                     android:maxSdkVersion="29" />
+
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- Removed unused dangerous permissions:
+         - CAMERA (not implemented)
+         - SYSTEM_ALERT_WINDOW (not needed)
+         - BODY_SENSORS (not required for accelerometer/shake detection)
+    -->
+
+    <application
+        android:name="com.termux.plus.TermuxPlusApplication"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:theme="@style/Theme.TermuxPlus"
+        android:requestLegacyExternalStorage="true"
+        android:preserveLegacyExternalStorage="true"
+        tools:targetApi="31">
+
+        <!-- Main Terminal Activity with Tabs -->
+        <activity
+            android:name="com.termux.app.TabbedTerminalActivity"
+            android:exported="true"
+            android:launchMode="standard"
+            android:documentLaunchMode="always"
+            android:theme="@style/Theme.TermuxPlus.NoActionBar"
+            android:windowSoftInputMode="adjustResize|stateVisible"
+            android:configChanges="orientation|screenSize|keyboardHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            
+            <!-- Support for termux:// URLs -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="termux-ai" />
+            </intent-filter>
+        </activity>
+
+        <activity android:name="com.termux.app.TermuxViewActivity"
+                  android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="*/*"/>
+            </intent-filter>
+        </activity>
+
+        <activity android:name="com.termux.app.TermuxSendActivity"
+                  android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="*/*"/>
+            </intent-filter>
+        </activity>
+
+        <!-- Settings Activity -->
+        <activity
+            android:name="com.termux.app.TermuxPlusSettingsActivity"
+            android:exported="false"
+            android:label="@string/settings_title"
+            android:parentActivityName="com.termux.app.TabbedTerminalActivity" />
+
+        <activity
+            android:name="com.termux.app.PlusTogglesActivity"
+            android:exported="false"
+            android:label="Plus Features"
+            android:parentActivityName="com.termux.app.TermuxPlusSettingsActivity"
+            android:theme="@style/Theme.TermuxPlus" />
+
+        <activity
+            android:name="com.termux.app.PluginSettingsActivity"
+            android:exported="false"
+            android:label="Plugins"
+            android:parentActivityName="com.termux.app.TermuxPlusSettingsActivity"
+            android:theme="@style/Theme.TermuxPlus" />
+
+        <!-- Claude Code Setup Activity -->
+        <activity
+            android:name="com.termux.ai.ClaudeSetupActivity"
+            android:exported="false"
+            android:label="@string/claude_setup_title"
+            android:parentActivityName="com.termux.app.TabbedTerminalActivity" />
+
+        <!-- File Picker Activity -->
+        <activity
+            android:name="com.termux.ui.FilePickerActivity"
+            android:exported="false"
+            android:label="@string/file_picker_title"
+            android:theme="@style/Theme.TermuxPlus" />
+
+        <!-- Services removed - were empty implementations with no functionality -->
+
+        <!-- File Provider for sharing files -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+        <!-- Receiver for system events -->
+        <receiver
+            android:name="com.termux.receivers.TermuxPlusReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+    </application>
+
+</manifest>
